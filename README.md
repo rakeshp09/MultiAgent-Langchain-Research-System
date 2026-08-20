@@ -1,8 +1,8 @@
 # MultiAgent-Langchain-Research-System
 
-conda create -n langagent python = 3.11.y
+conda create -n langagent python = 3.13.y
 
-conda activate langagent
+conda activate langagent313
 
 pip install -r requirements.txt
 
