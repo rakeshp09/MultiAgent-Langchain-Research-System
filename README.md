@@ -1,178 +1,143 @@
-   ----- Multi-Agent Research Assistant---------
+# Multi-Agent Research Assistant
 
-A lightweight research pipeline built with LangChain, Gemini, Tavily, and Streamlit.
+An open-source research assistant that uses specialized AI agents to search
+the web, extract source material, write a structured report, and review the
+result.
 
-The system searches the web, extracts relevant content, generates a structured report, and evaluates the result with a critic chain.
+Built with LangChain, Google Gemini, Tavily, and Streamlit.
 
-Architecture:----
-Topic
-Search Agent
-Reader Agent
-Web Scraper
-Writer Chain
-Critic Chain
-Result
+## Overview
 
-----------features:----------
+Enter a research topic and the assistant runs four stages:
 
-Tavily-based web search
-LangChain agents and chains
-URL selection
-Multi-strategy web extraction
-Gemini-based report generation
-Automated report evaluation
-Streamlit UI
-Reusable Python pipeline
+1. The **Search Agent** finds recent web results with Tavily.
+2. The **Reader Agent** selects a URL and extracts its content.
+3. The **Writer Chain** creates a structured report.
+4. The **Critic Chain** scores the report and suggests improvements.
 
-------------stack:---------------------
+The Streamlit UI displays each stage and provides a Markdown download. A
+reusable Python pipeline is also available.
 
-Python 3.13
-LangChain / LangChain Core
-Google Gemini
-Tavily
-Streamlit
-Requests
-Trafilatura
-Readability
-BeautifulSoup
-lxml
-python-dotenv
---------------Project Structure:-------------
-.
-├── app.py
-├── main.py
-├── requirements.txt
-├── LICENSE
-└── src/
-    ├── agents/
-    │   └── agents.py
-    ├── pipeline/
-    │   └── pipeline.py
-    └── tools/
-        └── tools.py
+## Architecture
 
-File	Purpose
-app.py	Streamlit UI
-main.py	Gemini connectivity test
-agents.py	Agents and LLM chains
-tools.py	Search and scraping tools
-pipeline.py	Pipeline orchestration
-Setup
-1. Clone:---
+```mermaid
+flowchart TD
+    A[User enters a research topic] --> B[Streamlit UI: app.py]
+    B --> C[Search Agent]
+    C --> D[Tavily web search]
+    D --> E[Search results]
+    E --> F[Reader Agent]
+    F --> G[Select relevant URL]
+    G --> H[Web extraction tools]
+    H --> I[Trafilatura]
+    H --> J[Readability + BeautifulSoup fallback]
+    I --> K[Scraped content]
+    J --> K
+    E --> L[Writer Chain]
+    K --> L
+    L --> M[Gemini research report]
+    M --> N[Critic Chain]
+    N --> O[Score and feedback]
+    M --> P[Downloadable Markdown report]
+```
+
+## Technology
+
+`Python 3.13` · `Streamlit` · `LangChain` · `Google Gemini` · `Tavily` ·
+`Requests` · `Trafilatura` · `Readability` · `BeautifulSoup` · `lxml` ·
+`python-dotenv`
+
+## Quick Start
+
+Requires Python 3.13, internet access, a [Google Gemini API key](https://ai.google.dev/),
+and a [Tavily API key](https://tavily.com/).
+
+### Install
+
+```bash
 git clone <repository-url>
-cd <repository-directory>
-
-2. Create environment:----
+cd MultiAgent-Langchain-Research-System
 python -m venv .venv
-
-
-Windows:
-
 .venv\Scripts\Activate.ps1
-
-
-macOS/Linux:
-
-source .venv/bin/activate
-
-3. Install dependencies:--
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+```
 
-4. Configure API keys:-
+For macOS/Linux, use `python3 -m venv .venv` and
+`source .venv/bin/activate` instead.
 
-Create .env:
+### Configure
 
-GEMINI_API_KEY=your_gemini_api_key
+Create a `.env` file in the project root:
+
+```dotenv
+GEMINI_API_KEY=your_google_gemini_api_key
 TAVILY_API_KEY=your_tavily_api_key
+```
 
+Keep `.env` private. Start the application with:
 
-Do not commit .env.
-
-Run:
-Streamlit:
-
+```bash
 streamlit run app.py
+```
 
-Gemini test
-python main.py
+Open the local URL, enter a topic, and select **Run Research Pipeline**.
 
--------------python pipeline:----------------
+## Usage
 
+### Python pipeline
+
+```python
 from src.pipeline.pipeline import run_research_pipeline
 
 result = run_research_pipeline("The future of AI agents")
 
 print(result["report"])
 print(result["feedback"])
+```
 
-Pipeline
-User Topic
-    │
-    ▼
-Tavily Search
-    │
-    ▼
-Reader Agent
-    │
-    ▼
-Web Extraction
-    │
-    ├──────────────┐
-    ▼              │
-Writer Chain ◄─────┘
-    │
-    ▼
-Critic Chain
-    │
-    ▼
-Report + Feedback
+The result contains `search_results`, `scraped_content`, `report`, and
+`feedback`.
 
-------SEARCH:-----
+### Connectivity check
 
-The search agent uses Tavily to retrieve relevant web results.
+```bash
+python main.py
+```
 
-READER:-
+## Project Structure
 
-Selects the most relevant URL from the search results.
+```text
+.
+├── app.py                         # Streamlit interface and UI pipeline
+├── main.py                        # Gemini connectivity smoke test
+├── requirements.txt               # Python dependencies
+├── LICENSE                        # Apache License 2.0
+└── src/
+    ├── agents/
+    │   ├── __init__.py
+    │   └── agents.py              # Search/reader agents and LLM chains
+    ├── pipeline/
+    │   ├── __init__.py
+    │   └── pipeline.py            # Reusable pipeline orchestration
+    └── tools/
+        ├── __init__.py
+        └── tools.py               # Tavily search and web scraping
+```
 
-EXTRACTION:-
+## Limitations
 
-Content is extracted using:
+- Verify search results and generated text independently.
+- Scraping may fail on JavaScript-heavy, protected, or rate-limited sites.
+- Respect website terms of service and provider quotas.
+- Reports are research aids, not authoritative advice.
 
-Trafilatura
-Readability
-BeautifulSoup fallback
+## Contributing
 
-Extracted content is limited to approximately 5,000 characters per URL.
+Open an issue or pull request with a focused change and clear validation notes.
+Please do not commit secrets, generated output, or unrelated formatting changes.
 
-WRITER:---
+## License
 
-Gemini generates the final structured report using the search and extracted content.
-
-VRITIC:--
-
-The critic chain evaluates the generated report and returns:
-
-Score
-Strengths
-Areas for improvement
-
----------OUTPUT:-----------
-
-The pipeline returns a result containing the generated report and critic feedback:
-
-{
-    "report": "...",
-    "feedback": "..."
-}
-
---------NOTES:--------
-Search and scraped content should be independently verified.
-Website access restrictions and rate limits apply.
-Scraping may fail on JavaScript-heavy or protected websites.
-API keys must be kept private.
-The generated report should not be treated as authoritative without verification.
-
-------------LICENSE:-----------
-
-Apache License 2.0. See LICENSE.
+This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE)
+for the complete license text.
